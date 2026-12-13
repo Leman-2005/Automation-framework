@@ -20,4 +20,5 @@ public class LoginTest extends BaseTest {
                 "Yanlış login zamanı gözlənilən xəta mesajı görünmədi!"
         );
     }
+
 }
