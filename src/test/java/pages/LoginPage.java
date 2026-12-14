@@ -33,4 +33,11 @@ public class LoginPage extends BasePage {
         click(signupButton);
         return new SignupPage(driver);
     }
+
+    public HomePage loginWithValidData(String email, String password) {
+        type(emailInput, email);
+        type(passwordInput, password);
+        click(loginButton);
+        return new HomePage(driver);
+    }
 }
