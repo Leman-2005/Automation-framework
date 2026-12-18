@@ -149,4 +149,27 @@ public class AuthApiTest {
         Assert.assertEquals(responseCode, 200, "JSON responseCode 200 olmalıdır!");
         Assert.assertEquals(message, "Account deleted!", "Mesaj 'Account deleted!' olmalıdır!");
     }
+
+    @Test(groups = {"api", "regression"}, priority = 9)
+    public void verifyLoginWithInvalidCredentialsApi() {
+        Response response = RestAssured
+                .given()
+                .formParam("email", "nonexistent_user_999@test.com")
+                .formParam("password", "WrongPass999")
+                .when()
+                .post("/api/verifyLogin")
+                .then()
+                .extract()
+                .response();
+
+        JsonPath jsonPath = response.jsonPath();
+        int responseCode = jsonPath.getInt("responseCode");
+        String message = jsonPath.getString("message");
+
+        Assert.assertEquals(responseCode, 404, "Mövcud olmayan istifadəçi üçün responseCode 404 olmalıdır!");
+        Assert.assertTrue(
+                message != null && message.toLowerCase().contains("not found"),
+                "Xəta mesajı gözlənilən kimi deyil! Tapılan: " + message
+        );
+    }
 }
