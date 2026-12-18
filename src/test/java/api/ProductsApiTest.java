@@ -6,9 +6,9 @@ import io.restassured.response.Response;
 import org.testng.Assert;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
+import org.testng.asserts.SoftAssert;
 
 import java.util.List;
-import java.util.Map;
 
 public class ProductsApiTest {
 
@@ -27,14 +27,17 @@ public class ProductsApiTest {
                 .extract()
                 .response();
 
-        Assert.assertEquals(response.getStatusCode(), 200, "HTTP status kodu 200 olmalıdır!");
-
         JsonPath jsonPath = response.jsonPath();
-        int responseCode = jsonPath.getInt("responseCode");
-        Assert.assertEquals(responseCode, 200, "JSON responseCode 200 olmalıdır!");
+        List<?> products = jsonPath.getList("products");
 
-        List<?> products = jsonPath.getList("products");        Assert.assertNotNull(products, "'products' siyahısı null olmamalıdır!");
-        Assert.assertFalse(products.isEmpty(), "Məhsullar siyahısı boş olmamalıdır!");
+        SoftAssert softAssert = new SoftAssert();
+        softAssert.assertEquals(response.getStatusCode(), 200, "HTTP status kodu 200 olmalıdır!");
+        softAssert.assertEquals(jsonPath.getInt("responseCode"), 200, "JSON responseCode 200 olmalıdır!");
+        softAssert.assertNotNull(products, "'products' siyahısı null olmamalıdır!");
+        if (products != null) {
+            softAssert.assertFalse(products.isEmpty(), "Məhsullar siyahısı boş olmamalıdır!");
+        }
+        softAssert.assertAll();
     }
 
     @Test(groups = {"api", "regression"}, priority = 2)

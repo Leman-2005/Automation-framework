@@ -2,6 +2,7 @@ package ui;
 
 import base.BaseTest;
 import org.testng.Assert;
+import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 import pages.HomePage;
 import pages.LoginPage;
@@ -10,10 +11,19 @@ import utils.TestDataUtil;
 
 public class LoginTest extends BaseTest {
 
-    @Test(groups = {"ui", "smoke"}, priority = 1)
-    public void verifyLoginWithInvalidCredentials() {
+    @DataProvider(name = "invalidLoginData")
+    public Object[][] invalidLoginData() {
+        return new Object[][]{
+                {"wrong@test.com", "12345"},
+                {"user@example.com", "badpass"},
+                {"qa13@test.com", "000000"}
+        };
+    }
+
+    @Test(dataProvider = "invalidLoginData", groups = {"ui", "regression"}, priority = 1)
+    public void verifyLoginWithInvalidCredentials(String email, String password) {
         LoginPage loginPage = new HomePage(driver).goToLoginPage();
-        loginPage.loginWithInvalidData("wrong@test.com", "12345");
+        loginPage.loginWithInvalidData(email, password);
 
         String actualError = loginPage.getErrorMessage();
         Assert.assertEquals(
@@ -22,6 +32,7 @@ public class LoginTest extends BaseTest {
                 "Yanlış login zamanı gözlənilən xəta mesajı görünmədi!"
         );
     }
+
     @Test(groups = {"ui", "smoke"}, priority = 3)
     public void verifyLoginWithValidCredentials() {
         String name = "LoginUser";
